@@ -1,5 +1,5 @@
 {
-  "at": 1794832230,
+  "at": 1796127023,
   "tz": "Europe/Moscow",
   "clock": true,
   "store": {
@@ -8,7 +8,7 @@
   },
   "mocks": {
     "https://home.example/*": {
-      "body": "hero|22.5°|thermometer\ndetail|46|%|drop\ndetail|620|ppm|co2\ncolumn|Outside|cloudy|12°\ncolumn|Office|thermometer|23°\ncolumn|Bedroom|thermometer|21°"
+      "body": "hero|24°|thermometer\ndetail|47|%|drop\ndetail|587|ppm|co2\ncolumn|Core CPU|chip|43.1%\ncolumn|LLM Power|bolt|743W\ncolumn|Print Progress|layers|49%\ncolumn|Cloud Speed|network|4.9Mb"
     }
   },
   "steps": [
