@@ -1,0 +1,370 @@
+// SPDX-License-Identifier: MIT
+// The frame of every page: the bar at the top, the page's head, its
+// sections, and the ink band at the bottom.
+
+@use 'tokens' as *;
+
+.wrap {
+  width: 100%;
+  max-width: $wide;
+  margin: 0 auto;
+  padding: 0 $gutter;
+}
+
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip {
+  position: absolute;
+  left: -100vw;
+  top: 0;
+  z-index: 20;
+  padding: 0.5rem 1rem;
+  background: var(--ink);
+  color: var(--paper);
+
+  &:focus {
+    left: 0;
+  }
+}
+
+// ---- the bar ----
+
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--paper);
+  border-bottom: 1px solid var(--ink);
+
+  .wrap {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    height: 4rem;
+
+    @include phone {
+      gap: 1rem;
+    }
+  }
+
+  @include phone {
+    .brand .wordmark {
+      height: 0.8rem;
+    }
+  }
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  text-decoration: none;
+  flex: none;
+
+  .mark {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+
+  .wordmark {
+    height: 0.95rem;
+  }
+}
+
+.menu {
+  display: flex;
+  gap: 0.25rem;
+  margin-left: auto;
+
+  a {
+    padding: 0.45rem 0.8rem;
+    text-decoration: none;
+    white-space: nowrap;
+    border: 1px solid transparent;
+
+    &:hover {
+      border-color: var(--ink);
+    }
+
+    &.active {
+      background: var(--ink);
+      color: var(--paper);
+    }
+  }
+}
+
+.menu-toggle {
+  display: none;
+  margin-left: auto;
+  padding: 0.45rem 0.8rem;
+  font: inherit;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  cursor: pointer;
+
+  &[aria-expanded='true'] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+}
+
+@include tablet {
+  .menu-toggle {
+    display: block;
+  }
+
+  .menu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    gap: 0;
+    padding: 0.5rem $gutter 1rem;
+    background: var(--paper);
+    border-bottom: 1px solid var(--ink);
+
+    &.open {
+      display: flex;
+    }
+
+    a {
+      padding: 0.75rem 0.8rem;
+    }
+  }
+}
+
+// ---- a page ----
+
+main {
+  min-height: calc(100vh - 4rem);
+}
+
+.page-head {
+  padding: clamp(2.5rem, 7vw, 5rem) 0 clamp(1.5rem, 4vw, 2.5rem);
+  border-bottom: 1px solid var(--ink);
+
+  .eyebrow {
+    color: var(--dim);
+    margin-bottom: 1rem;
+  }
+
+  h1 {
+    font-size: clamp(2rem, 5vw, 3.25rem);
+    letter-spacing: -0.01em;
+    margin-bottom: 1.25rem;
+  }
+
+  .lead {
+    max-width: $text;
+    font-size: 1.1rem;
+    margin: 0;
+  }
+}
+
+.page-body {
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 1fr);
+  gap: 3rem;
+  padding-top: 2.5rem;
+  padding-bottom: 5rem;
+
+  @include tablet {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+
+// The contents of a long page, kept in sight beside it.
+.toc {
+  position: sticky;
+  top: 6rem;
+  align-self: start;
+  font-size: 0.9rem;
+
+  p {
+    color: var(--dim);
+    margin-bottom: 0.5rem;
+  }
+
+  ol {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-left: 1px solid var(--ink);
+  }
+
+  li + li {
+    margin-top: 0;
+  }
+
+  a {
+    display: block;
+    padding: 0.3rem 0 0.3rem 0.9rem;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  @include tablet {
+    display: none;
+  }
+}
+
+.doc {
+  min-width: 0;
+
+  // A section ends with a line; the next begins after a gap.
+  > section {
+    padding-bottom: 3rem;
+    border-bottom: 1px solid var(--ink);
+  }
+
+  > section + section {
+    margin-top: 3rem;
+  }
+
+  > section:last-child,
+  > section:has(+ .guide-nav) {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  h2 {
+    font-size: 1.6rem;
+    margin-bottom: 1.25rem;
+    scroll-margin-top: 5.5rem;
+  }
+
+  h3 {
+    font-size: 1.1rem;
+    margin: 2rem 0 0.75rem;
+    scroll-margin-top: 5.5rem;
+  }
+
+  p,
+  ul,
+  ol {
+    max-width: $text;
+  }
+}
+
+// ---- the band at the bottom ----
+
+.foot {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 3rem 0 2rem;
+
+  a {
+    color: var(--paper);
+  }
+
+  .columns {
+    display: grid;
+    grid-template-columns: 2fr repeat(3, 1fr);
+    gap: 2rem;
+
+    @include tablet {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    @include phone {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .brand {
+    color: var(--paper);
+    margin-bottom: 1rem;
+  }
+
+  h4 {
+    color: #a8a49c;
+    font-size: 0.9rem;
+    margin-bottom: 0.75rem;
+  }
+
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .small {
+    margin-top: 3rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid #3a3936;
+    color: #a8a49c;
+    font-size: 0.85rem;
+  }
+}
+
+// A page with no contents beside it.
+.page-body.single {
+  grid-template-columns: minmax(0, 1fr);
+
+  .doc > .contacts + section {
+    margin-top: 3rem;
+  }
+}
+
+// ---- the language: two pixel flags at the right of the bar ----
+
+.langs {
+  display: flex;
+  gap: 0.6rem;
+  margin-left: 1rem;
+  flex: none;
+
+  button {
+    display: block;
+    width: 2rem;
+    height: 1.25rem;
+    padding: 0;
+    background: none;
+    border: 1px solid var(--ink);
+    border-radius: 0;
+    cursor: pointer;
+    transition: transform 0.08s ease-out, box-shadow 0.08s ease-out;
+
+    &.current {
+      transform: translate(-2px, -2px);
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+// The flags stand in the bar; on a phone, at the foot of the opened menu.
+.langs.in-menu {
+  display: none;
+}
+
+@include phone {
+  .langs.in-bar {
+    display: none;
+  }
+
+  .menu .langs.in-menu {
+    display: flex;
+    margin: 0.75rem 0 0 0.8rem;
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "at": 1794832230,
+  "tz": "Europe/Moscow",
+  "steps": [
+    "wait 10",
+    "shot stopwatch"
+  ],
+  "clock": true
+}

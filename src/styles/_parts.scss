@@ -1,0 +1,586 @@
+// SPDX-License-Identifier: MIT
+// What pages are put together from: buttons, panels, the device's screen,
+// code, facts, steps, tables, diagrams, galleries.
+
+@use 'tokens' as *;
+
+// ---- buttons ----
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  height: 2.9rem;
+  padding: 0 1.25rem;
+  font: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+  color: var(--paper);
+  background: var(--ink);
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  cursor: pointer;
+  transition: transform 0.08s ease-out, box-shadow 0.08s ease-out;
+
+  &:hover {
+    transform: translate(-3px, -3px);
+    box-shadow: 3px 3px 0 var(--ink);
+    text-decoration: none;
+  }
+
+  &.quiet {
+    color: var(--ink);
+    background: var(--paper);
+  }
+
+  // Looks off, still takes a press: to say why it is off.
+  &.off {
+    color: var(--dim);
+    border-color: var(--dim);
+    border-style: dashed;
+    cursor: default;
+
+    &:hover {
+      transform: none;
+      box-shadow: none;
+    }
+  }
+
+  .arrow {
+    font-size: 1.1em;
+  }
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+}
+
+.guide-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  scroll-margin-top: 5.5rem;
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+
+  .guide-next {
+    margin-left: auto;
+  }
+
+  @include phone {
+    flex-direction: column;
+
+    .button {
+      justify-content: center;
+      white-space: normal;
+      height: auto;
+      min-height: 2.9rem;
+      padding: 0.6rem 1rem;
+    }
+
+    .guide-next {
+      margin-left: 0;
+    }
+  }
+}
+
+main > .wrap > .guide-nav {
+  margin-bottom: 5rem;
+}
+
+.flash-page + .wrap > .guide-nav {
+  margin-top: 0;
+}
+
+// ---- a box of ink lines ----
+
+.panel {
+  border: 1px solid var(--ink);
+  padding: 1.25rem 1.4rem;
+  background: var(--paper);
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+
+  h3 {
+    margin-top: 0;
+  }
+}
+
+.panel.ink {
+  background: var(--ink);
+  color: var(--paper);
+
+  a {
+    color: var(--paper);
+  }
+
+  code {
+    border-color: #4a4944;
+  }
+}
+
+.dim {
+  color: var(--dim);
+}
+
+.grid {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+
+  &.two {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  }
+}
+
+// ---- the device's screen ----
+
+.screen {
+  margin: 0;
+
+  .bezel {
+    padding: 0.6rem;
+    background: #b67a55;
+    border: 1px solid var(--ink);
+  }
+
+  img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    image-rendering: pixelated;
+    border: 1px solid #6f4630;
+  }
+
+  figcaption {
+    margin-top: 0.6rem;
+    font-size: 0.9rem;
+  }
+}
+
+// ---- pictures ----
+
+.figure {
+  margin: 0;
+
+  img {
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--ink);
+    background: #d6d2ca;
+  }
+
+  figcaption {
+    margin-top: 0.6rem;
+    font-size: 0.9rem;
+    color: var(--dim);
+  }
+}
+
+.gallery {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+
+  button {
+    display: block;
+    width: 100%;
+    padding: 0;
+    font: inherit;
+    text-align: left;
+    color: inherit;
+    background: none;
+    border: 0;
+    cursor: zoom-in;
+  }
+
+  img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    border: 1px solid var(--ink);
+    transition: box-shadow 0.08s ease-out, transform 0.08s ease-out;
+  }
+
+  button:hover img {
+    transform: translate(-3px, -3px);
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+
+  span {
+    display: block;
+    margin-top: 0.4rem;
+    font-size: 0.85rem;
+    color: var(--dim);
+  }
+}
+
+.strip {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+
+  @include phone {
+    grid-template-columns: minmax(0, 1fr);
+
+    .strip-arrow {
+      display: none;
+    }
+  }
+}
+
+// One row: what does not fit runs past the edge and is scrolled to.
+.strip-track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 2rem) / 3.4);
+  grid-template-columns: none;
+  gap: 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-left: 4px;
+  scrollbar-width: none;
+  padding: 4px 0 0 4px;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  button {
+    scroll-snap-align: start;
+  }
+
+  @include phone {
+    grid-auto-columns: 80%;
+  }
+}
+
+.strip-arrow {
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  cursor: pointer;
+  transition: transform 0.08s ease-out, box-shadow 0.08s ease-out;
+
+  &:hover:not(:disabled) {
+    transform: translate(-3px, -3px);
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+
+  &:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+}
+
+.lightbox {
+  width: fit-content;
+  max-width: 96vw;
+  max-height: 96vh;
+  padding: 0;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+
+  &::backdrop {
+    background: rgb(20 20 19 / 85%);
+  }
+
+  img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: calc(96vw - 2px);
+    max-height: calc(96vh - 3.5rem);
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.6rem 0.9rem;
+    border-top: 1px solid var(--ink);
+  }
+
+  button {
+    font: inherit;
+    padding: 0.35rem 0.8rem;
+    color: var(--paper);
+    background: var(--ink);
+    border: 0;
+    border-radius: 0;
+    cursor: pointer;
+  }
+}
+
+// ---- code ----
+
+.code {
+  position: relative;
+  margin: 1rem 0 1.5rem;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+
+  .label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.4rem 0.9rem;
+    font-size: 0.8rem;
+    color: #a8a49c;
+    border-bottom: 1px solid #3a3936;
+  }
+
+  .copy {
+    font: inherit;
+    padding: 0.15rem 0.6rem;
+    color: var(--paper);
+    background: transparent;
+    border: 1px solid #5a5853;
+    border-radius: 0;
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--paper);
+    }
+  }
+
+  pre {
+    margin: 0;
+    padding: 1rem 0.9rem;
+    overflow-x: auto;
+    line-height: 1.55;
+    font-size: 0.88rem;
+  }
+}
+
+// ---- facts: a name and its value ----
+
+.facts {
+  display: grid;
+  grid-template-columns: minmax(8rem, max-content) minmax(0, 1fr);
+  margin: 0 0 1.5rem;
+
+  dt,
+  dd {
+    margin: 0;
+    padding: 0.55rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  dt {
+    color: var(--dim);
+    padding-right: 1.5rem;
+  }
+
+  @include phone {
+    grid-template-columns: 1fr;
+
+    dt {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+  }
+}
+
+// ---- steps ----
+
+.steps {
+  list-style: none;
+  counter-reset: step;
+  padding: 0;
+  max-width: none !important;
+
+  > li {
+    counter-increment: step;
+    position: relative;
+    padding: 0 0 2rem 3.5rem;
+    margin: 0;
+
+    &::before {
+      content: counter(step);
+      position: absolute;
+      left: 0;
+      top: -0.15rem;
+      display: grid;
+      place-items: center;
+      width: 2.2rem;
+      height: 2.2rem;
+      color: var(--paper);
+      background: var(--ink);
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      left: 1.1rem;
+      top: 2.3rem;
+      bottom: 0.3rem;
+      border-left: 1px solid var(--ink);
+    }
+
+    &:last-child::after {
+      display: none;
+    }
+
+    h3 {
+      margin: 0 0 0.6rem;
+    }
+
+    .code {
+      max-width: 48rem;
+    }
+  }
+}
+
+// ---- tables ----
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.table {
+  overflow-x: auto;
+  margin: 0 0 1.5rem;
+
+  table {
+    min-width: 34rem;
+  }
+
+  // On a phone a row is a block: its first cell a title, the rest each
+  // under the name of its column.
+  @include phone {
+    overflow: visible;
+
+    // blocks of the page's width: a long command breaks instead of pushing the page sideways
+    table,
+    tbody {
+      display: block;
+      width: 100%;
+      min-width: 0;
+    }
+
+    td,
+    td code {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    thead {
+      display: none;
+    }
+
+    tr {
+      display: block;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    td {
+      display: grid;
+      grid-template-columns: 7.5rem minmax(0, 1fr);
+      gap: 0.75rem;
+      padding: 0.15rem 0;
+      border: 0;
+
+      &::before {
+        content: attr(data-label);
+        color: var(--dim);
+      }
+
+      &:empty,
+      &:has(> span:empty) {
+        display: none;
+      }
+    }
+
+    td:first-child {
+      display: block;
+      padding-bottom: 0.35rem;
+      font-size: 1rem;
+
+      &::before {
+        content: none;
+      }
+    }
+  }
+}
+
+// ---- diagrams ----
+
+.diagram {
+  margin: 1.5rem 0 2rem;
+
+  .canvas {
+    border: 1px solid var(--ink);
+    padding: clamp(0.75rem, 2vw, 1.5rem);
+    overflow-x: auto;
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    min-width: 36rem;
+    height: auto;
+    font-family: $face;
+  }
+
+  figcaption {
+    margin-top: 0.6rem;
+    font-size: 0.9rem;
+    color: var(--dim);
+  }
+}
+
+.wiring-diagrams {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0 2rem;
+
+  .diagram {
+    margin: 0;
+
+    svg {
+      min-width: 0;
+    }
+  }
+
+  @media (max-width: 48rem) {
+    grid-template-columns: 1fr;
+  }
+}
+
+// ---- small marks ----
+
+.doc .figure,
+.doc .grid {
+  margin-bottom: 1.75rem;
+}
+
+// ---- a word that comes and goes, at the top right ----
+
+.toast {
+  position: fixed;
+  top: 5rem;
+  right: 1.5rem;
+  z-index: 20;
+  max-width: calc(100vw - 3rem);
+  padding: 0.9rem 1.25rem;
+  color: var(--paper);
+  background: var(--ink);
+  box-shadow: 4px 4px 0 var(--dim);
+}

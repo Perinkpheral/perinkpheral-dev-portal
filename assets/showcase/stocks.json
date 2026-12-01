@@ -1,0 +1,17 @@
+{
+  "at": 1794832230,
+  "tz": "Europe/Moscow",
+  "clock": true,
+  "store": {
+    "tickers": "NVDA"
+  },
+  "mocks": {
+    "https://query1.finance.yahoo.com/*": {
+      "body": "{\"chart\":{\"result\":[{\"meta\":{\"longName\":\"NVIDIA\",\"shortName\":\"NVIDIA\",\"symbol\":\"NVDA\",\"regularMarketPrice\":186.42,\"chartPreviousClose\":187.15,\"priceHint\":2,\"regularMarketTime\":1794832230,\"currency\":\"USD\"},\"indicators\":{\"quote\":[{\"close\":[187.6,188.1,187.35,186.9,187.2,185.85,185.4,186.2,185.95,187.05,187.6,186.8,187.15,186.35,185.7,186.1,186.75,187.3,186.95,186.42]}]}}],\"error\":null}}"
+    }
+  },
+  "steps": [
+    "wait 10",
+    "shot stocks"
+  ]
+}

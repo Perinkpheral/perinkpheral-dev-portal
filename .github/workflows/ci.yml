@@ -1,0 +1,107 @@
+# Every push and pull request: the portal checked and built, the site as the run's artifact.
+#
+# Every push or manual run on main is a release, once that passes: the site published on GitHub Pages at
+# perinkpheral.dev, and the next version - the last release's with its patch one up, or 0.1.0 -
+# tagged, its notes the commits since the release before. The web flasher reads the firmware's
+# releases from the firmware repository's Pages, not from here.
+
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  build:
+    runs-on: [self-hosted, perinkpheral]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          repository: Perinkpheral/perinkpheral-os
+          path: .sources/perinkpheral
+      - uses: actions/checkout@v5
+        with:
+          repository: Perinkpheral/Perinkpheral-apps
+          path: .sources/perinkpheral-apps
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-disabled: true
+      - name: Image tools and wasi-sdk
+        run: |
+          # ffmpeg and webp are on the runner, installed once.
+          # Kept in the runner's tool cache: 190 MB is not fetched again by every job.
+          sdk="$RUNNER_TOOL_CACHE/wasi-sdk-34.0-x86_64-linux"
+          if [ ! -x "$sdk/bin/clang" ]; then
+            mkdir -p "$RUNNER_TOOL_CACHE"
+            fresh=$(mktemp -d -p "$RUNNER_TOOL_CACHE")
+            curl --fail -sSL https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-34/wasi-sdk-34.0-x86_64-linux.tar.gz | tar -xz -C "$fresh"
+            mv -T "$fresh/wasi-sdk-34.0-x86_64-linux" "$sdk" || true
+            rm -rf "$fresh"
+          fi
+          echo "WASI_SDK_PATH=$sdk" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Render the applications and case images
+        run: npm run images
+        env:
+          PERINKPHERAL: ${{ github.workspace }}/.sources/perinkpheral
+          PERINKPHERAL_APPS: ${{ github.workspace }}/.sources/perinkpheral-apps
+      - run: npm run check
+      # The browser's system libraries are on the runner, installed once: no sudo in a job.
+      - run: npx playwright install chromium
+      - run: npm run test:browser
+      - run: npm run build
+        env:
+          PORTAL_BASE: /
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: [self-hosted, perinkpheral]
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  release:
+    needs: publish
+    runs-on: [self-hosted, perinkpheral]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          last=$(git tag -l 'v[0-9]*' --sort=-v:refname | head -1 | sed 's/^v//')
+          next=0.1.0
+          if [ -n "$last" ]; then
+            IFS=. read -r major minor patch <<< "$last"
+            next="$major.$minor.$((patch + 1))"
+          fi
+          git log --no-merges --format='- %s' ${last:+v$last..}HEAD > notes.md
+          gh release create "v$next" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "$next" --notes-file notes.md
