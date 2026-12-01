@@ -473,6 +473,17 @@ export function Home() {
             <h2>{t('Example apps', 'Примеры приложений')}</h2>
           </div>
           <div className="apps">
+            <Link to={local('/sdk')} className="app own">
+              <span className="app-screen plus" aria-hidden="true">
+                <svg viewBox="0 0 11 11" shapeRendering="crispEdges">
+                  <rect x={5} y={2} width={1} height={7} />
+                  <rect x={2} y={5} width={7} height={1} />
+                </svg>
+              </span>
+              <div className="app-name">
+                <h3>{t('Your own', 'Своё приложение')}</h3>
+              </div>
+            </Link>
             {APPS.map((app) => (
               <article key={app.name} className="app">
                 <img
@@ -489,17 +500,6 @@ export function Home() {
                 </div>
               </article>
             ))}
-            <Link to={local('/sdk')} className="app own">
-              <span className="app-screen plus" aria-hidden="true">
-                <svg viewBox="0 0 11 11" shapeRendering="crispEdges">
-                  <rect x={5} y={2} width={1} height={7} />
-                  <rect x={2} y={5} width={7} height={1} />
-                </svg>
-              </span>
-              <div className="app-name">
-                <h3>{t('Your own', 'Своё приложение')}</h3>
-              </div>
-            </Link>
           </div>
         </div>
       </section>

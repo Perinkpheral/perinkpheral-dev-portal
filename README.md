@@ -62,7 +62,7 @@ internal anchors when moving a section.
   their integration instructions.
 
 `npm run build` generates `dist/` and a temporary `dist-ssr/`; neither is committed.
-`npm run images` builds the eight showcase applications, captures their screens in
+`npm run images` builds the ten showcase applications, captures their screens in
 the real simulator, and composites the case pictures. It needs Java 21+, a C compiler,
 wasi-sdk 34 (`WASI_SDK_PATH`), ffmpeg and cwebp. By default it uses sibling checkouts
 `../perinkpheral-os` and `../perinkpheral-apps`; override them with `PERINKPHERAL` and
@@ -73,8 +73,9 @@ pictures and commit them; the CI run of that commit publishes the new showcase. 
 branches and pull requests only build and check.
 
 The inputs in `assets/showcase/` fix the time, settings and mock responses. All values
-are demonstration data, including NVIDIA's rising price series; no live accounts or
-market data are used. Frames are generated in temporary folders, separate from the
+are fixed. Stocks, Air quality and Weather hold answers captured from their live services on
+2026-12-01; HA Companion holds the entities of a device screen with demonstration values; the rest are demonstration
+data. No request leaves the simulator. Frames are generated in temporary folders, separate from the
 applications' reviewed regression baselines, and each is compared with its reviewed
 picture, `assets/showcase/<name>.png`: a frame that differs fails the build and nothing
 is published. After a deliberate change, `npm run screens -- --update` writes the

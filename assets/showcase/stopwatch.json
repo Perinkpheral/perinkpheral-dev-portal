@@ -1,9 +1,11 @@
 {
-  "at": 1794832230,
+  "at": 1796127023,
   "tz": "Europe/Moscow",
+  "clock": true,
   "steps": [
-    "wait 10",
+    "wait 2",
+    "press 2",
+    "forward 754",
     "shot stopwatch"
-  ],
-  "clock": true
+  ]
 }
